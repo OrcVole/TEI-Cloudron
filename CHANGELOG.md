@@ -1,5 +1,16 @@
 # Changelog
 
+[1.1.1]
+
+- Upstream text-embeddings-inference 1.9.4 to 1.10.0. The base image is unchanged.
+- Security: the startup log no longer prints the API key (upstream PR 966, "Redact --api-key in the startup log"). Earlier releases of this package, which pass the key to the server through its API_KEY environment variable, wrote it in plain text into the app log at every start.
+- **If your app logs from an earlier version could have been seen or copied by somebody who should not hold the key**
+  (shared logs, support bundles, log collectors), make a new one: delete `/app/data/.secrets/keys.env` and restart the app, then give
+  the new key to your clients.
+- Changed upstream: models that declare problem_type multi_label_classification now return independent sigmoid scores when raw_scores is false, so the scores no longer sum to one; use raw_scores true for the raw logits (PR 983). This matters only if you set TEI_MODEL_ID to such a classifier.
+- Changed upstream: if PROMETHEUS_PORT is set in the app environment to a port other than the API port, /metrics is now served only on that port and no longer on the app's own address (PR 678). The package does not set it.
+- Upstream also fixes padding and attention masking for several model families (batched DeBERTa-v2, Gemma3 unpadded batches, Qwen3 equal-length batches and raw token embeddings, SPLADE pooling on BERT and DistilBERT; PRs 954, 943, 883, 975, 981). If you use one of these with a stored vector index, compare new vectors with stored ones and re-embed if they differ.
+
 [1.1.0]
 
 - Base image cloudron/base 5.1.0 to 6.0.1 (Ubuntu 26.04): the operating system moves to Ubuntu 26.04, with current security updates including the removal of the compromised eMudhra emSign ECC Root CA - G3 from the trusted certificates. glibc moves from 2.39 to 2.43; the upstream binary and its MKL runtime are unchanged.

@@ -5,10 +5,19 @@ says what was verified empirically versus assumed. This is the source for the fo
 
 ## Pinned facts
 
-- Upstream image: `ghcr.io/huggingface/text-embeddings-inference:cpu-1.9@sha256:ad950d30878eceb72aaf32024d26fa2b1d04a75304fa0b4776b49aa1941fea07`. The binary reports version `1.9.3`. **amd64 only** (the CPU build bundles Intel MKL; there is no arm64 CPU image, so the manifest list's `unknown/unknown` is only a provenance attestation, not a usable arm64 platform).
+- Upstream image: `ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.0@sha256:f0a4bb206b9d4877746b5b9f638e138fe683eeb9787c14d541a12c993b562d86`. The binary reports version `1.10.0`. **amd64 only** (the CPU build bundles Intel MKL; there is no arm64 CPU image, so the manifest list's `unknown/unknown` is only a provenance attestation, not a usable arm64 platform).
 - Base image: `docker.io/cloudron/base:6.0.1@sha256:7b1e729960c3ca312d26e886917ba89483241bba0219ff292858e10d9d5768ee` (Ubuntu 26.04, glibc 2.43).
 - The bare `:1.9` and `:latest` tags are CUDA images. The CPU build is the `cpu-` prefixed tag. Easy and costly to get wrong.
 - Single source of the upstream version: the `TEI_VERSION` build argument plus the pinned digest in `Dockerfile`. The manifest mirrors it in `upstreamVersion`.
+
+## 2026-11-28: TEI 1.10.0, and the API key in the startup log of earlier releases
+
+- Verified from the upstream source: 1.9.3 and 1.9.4 print the whole argument structure at startup with
+  no redaction on `api_key`, and 1.10.0 redacts it (upstream PR 966). Verified by running the router of
+  the 1.9.4 image (as shipped in this family's reranker package) with a placeholder `API_KEY`: the key
+  appears in plain text in the startup line; with 1.10.0 it appears masked.
+- Verified: the runtime layout of the upstream CPU image (router, `libfakeintel.so`, MKL libraries,
+  `libiomp5.so`, image environment) is the same in `cpu-1.10.0` as in `cpu-1.9.4`.
 
 ## Phase 0 and 1 (the container) — verified empirically (podman build and run on amd64)
 

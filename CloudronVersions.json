@@ -211,6 +211,59 @@
             "creationDate": "Thu, 22 Oct 2026 17:40:02 GMT",
             "ts": 1792690802000,
             "publishState": "published"
+        },
+        "1.1.1": {
+            "manifest": {
+                "id": "io.github.orcvole.tei",
+                "title": "Text Embeddings Inference",
+                "author": "OrcVole",
+                "tagline": "Fast text embeddings and reranking server (HuggingFace TEI)",
+                "description": "<upstream>1.10.0</upstream>\n\nText Embeddings Inference (TEI) is a fast, open-source server for text embeddings and reranking,\nwritten in Rust by Hugging Face. It loads a sentence-transformer or reranker model and serves vector\nembeddings over a simple REST API and an OpenAI-compatible `/v1/embeddings` endpoint, which makes it\na drop-in embeddings provider for retrieval-augmented generation, semantic search, and any client\nthat already speaks the OpenAI embeddings format.\n\nThis package runs TEI on Cloudron with a secure, single-domain topology:\n\n- The embedding endpoints (`/embed`, `/v1/embeddings`, `/rerank`, `/info`) are protected by an API\n  key, so programmatic clients and sibling apps authenticate with a key rather than being redirected\n  to an interactive sign-in page.\n- The liveness endpoint (`/health`) is open so Cloudron can health-check the app, and the\n  interactive API documentation (`/docs`) is placed behind Cloudron login.\n\nTEI has no authentication by default: anyone who can reach it can use it. This package closes that\ngap. It generates a strong API key on first start and injects it through the environment so it never\nappears in the process table.\n\nThe embedding model is downloaded on first boot and cached under the application data directory, so\nCloudron's backup covers it along with the generated key. The default model is `BAAI/bge-small-en-v1.5`\n(384-dimensional English embeddings, about 130 MB); a different model can be served by setting\n`TEI_MODEL_ID` in the app's environment.\n\nThis package targets amd64 Cloudron hosts: the upstream CPU build, which bundles the Intel MKL math\nruntime, is published for amd64 only.\n\nThis is a community package. It tracks upstream Text Embeddings Inference releases and keeps the\nupstream binary unmodified. Hugging Face, Text Embeddings Inference, and the names of any models are\ntrademarks of their respective owners. This package is community-maintained and is not affiliated\nwith or endorsed by Hugging Face.\n",
+                "changelog": "- Upstream text-embeddings-inference 1.9.4 to 1.10.0. The base image is unchanged.\n- Security: the startup log no longer prints the API key (upstream PR 966, \"Redact --api-key in the startup log\"). Earlier releases of this package, which pass the key to the server through its API_KEY environment variable, wrote it in plain text into the app log at every start.\n- **If your app logs from an earlier version could have been seen or copied by somebody who should not hold the key**\n  (shared logs, support bundles, log collectors), make a new one: delete `/app/data/.secrets/keys.env` and restart the app, then give\n  the new key to your clients.\n- Changed upstream: models that declare problem_type multi_label_classification now return independent sigmoid scores when raw_scores is false, so the scores no longer sum to one; use raw_scores true for the raw logits (PR 983). This matters only if you set TEI_MODEL_ID to such a classifier.\n- Changed upstream: if PROMETHEUS_PORT is set in the app environment to a port other than the API port, /metrics is now served only on that port and no longer on the app's own address (PR 678). The package does not set it.\n- Upstream also fixes padding and attention masking for several model families (batched DeBERTa-v2, Gemma3 unpadded batches, Qwen3 equal-length batches and raw token embeddings, SPLADE pooling on BERT and DistilBERT; PRs 954, 943, 883, 975, 981). If you use one of these with a stored vector index, compare new vectors with stored ones and re-embed if they differ.\n",
+                "icon": "file://logo.png",
+                "version": "1.1.1",
+                "upstreamVersion": "1.10.0",
+                "healthCheckPath": "/health",
+                "httpPort": 8080,
+                "addons": {
+                    "localstorage": {},
+                    "proxyAuth": {
+                        "path": "/docs"
+                    }
+                },
+                "memoryLimit": 2147483648,
+                "configurePath": "/docs",
+                "optionalSso": true,
+                "postInstallMessage": "### Text Embeddings Inference is running\n\n**There is no web page to visit.** This app is an API, not a website. If you open its domain in a\nbrowser you will see a blank page, and that is normal, not a fault. There is no dashboard or login\nscreen of its own. The only browsable page is the interactive API documentation at `/docs` (this\napp's \"Open\" button goes there), which sits behind your Cloudron login.\n\n**Get your API key.** Open this app's Terminal (the `>_` button above) and run\n`cat /app/data/.secrets/keys.env`. It prints `TEI_API_KEY`. Send it as an `Authorization: Bearer`\ntoken on every request to the embedding endpoints.\n\n**Check it is working (in plain terms).** Two quick checks:\n\n1. Liveness, no key needed: `curl $CLOUDRON-APP-ORIGIN/health` returns `OK`. If that works, the\n   server is up.\n2. A real embedding:\n   `curl $CLOUDRON-APP-ORIGIN/v1/embeddings -H \"Authorization: Bearer PASTE-KEY-HERE\" -H \"content-type: application/json\" -d '{\"input\":\"hello world\",\"model\":\"BAAI/bge-small-en-v1.5\"}'`\n\nA working response is a long list of decimal numbers, like `[0.0152, -0.0226, 0.0085, ...]` (384 of\nthem). That wall of numbers IS the correct answer: it is the \"embedding\", the meaning of your text\nturned into coordinates. It looks like gibberish to a person, and it is meant to: it is built for a\nvector database such as Qdrant to compare and search, not for people to read. If instead you get\n`401`, the key is missing or wrong. If you get numbers, it works.\n\n**Connect another Cloudron app** (OpenWebUI, AnythingLLM, n8n): in that app's settings, set the\nOpenAI-compatible embeddings base URL to $CLOUDRON-APP-ORIGIN/v1 and paste the key as the API key.\nPair it with a Qdrant app to store the vectors it produces.\n\n**Change the model.** Set `TEI_MODEL_ID` in this app's Environment to any TEI-compatible model id\nand restart. The new model downloads on the next boot and is cached under `/app/data`. The default\nmodel does embeddings only; `/rerank` needs a reranker (cross-encoder) model.\n\n**Good to know.** The memory limit is 2 GB, which suits small and medium models; raise it in\nResources for a large one. The interactive API docs are at $CLOUDRON-APP-ORIGIN/docs (behind Cloudron\nlogin). Full details and integration recipes are in the README.\n",
+                "checklist": {
+                    "apikey": {
+                        "message": "Get your API key: open a Terminal for this app (the `>_` button) and run `cat /app/data/.secrets/keys.env`. Send it as `Authorization: Bearer <key>` to the embedding endpoints."
+                    },
+                    "model": {
+                        "message": "First boot downloads the embedding model (the default, `BAAI/bge-small-en-v1.5`, is ~130 MB and ready in well under a minute). To serve a different model, set `TEI_MODEL_ID` in the app's Environment and restart."
+                    }
+                },
+                "tags": [
+                    "ai",
+                    "embeddings",
+                    "search"
+                ],
+                "mediaLinks": [
+                    "https://raw.githubusercontent.com/OrcVole/TEI-Cloudron/main/screenshots/overview.png"
+                ],
+                "website": "https://github.com/OrcVole/TEI-Cloudron",
+                "documentationUrl": "https://github.com/OrcVole/TEI-Cloudron",
+                "contactEmail": "OrcVole@users.noreply.github.com",
+                "packagerName": "OrcVole",
+                "packagerUrl": "https://github.com/OrcVole/TEI-Cloudron",
+                "manifestVersion": 2,
+                "minBoxVersion": "9.1.0",
+                "dockerImage": "ghcr.io/orcvole/tei-cloudron@sha256:32c4409bfe2adeee4b63c2fddd951e76e4738d3470413ac8e6aca3b677e2b15c",
+                "iconUrl": "https://raw.githubusercontent.com/OrcVole/TEI-Cloudron/main/logo.png"
+            },
+            "creationDate": "Sat, 28 Nov 2026 18:08:40 GMT",
+            "ts": 1795889320000,
+            "publishState": "published"
         }
     }
 }
