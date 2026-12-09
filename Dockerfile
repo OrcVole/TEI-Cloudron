@@ -11,12 +11,12 @@
 # the pinned upstream image onto cloudron/base. The image is amd64-only: there is no arm64 CPU/MKL
 # variant of text-embeddings-inference, so this package targets amd64 Cloudron hosts.
 
-ARG TEI_VERSION=1.10.0
+ARG TEI_VERSION=1.10.1
 
 # --- Stage 1: the official upstream CPU image, used only as a source for the binary + MKL runtime.
-# Pinned by digest (resolved 2026-11-28). Tag cpu-1.10.0 resolves to this digest. NOTE: the bare
+# Pinned by digest (resolved 2026-12-09). Tag cpu-1.10.1 resolves to this digest. NOTE: the bare
 # ":1.9"/":latest" tags are CUDA images; the CPU build is the "cpu-" prefixed tag.
-FROM ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.0@sha256:f0a4bb206b9d4877746b5b9f638e138fe683eeb9787c14d541a12c993b562d86 AS upstream
+FROM ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1@sha256:65757d88b73e0a897d63716e4069116e90789b3dd7524dab420133f175e3718f AS upstream
 
 # Gather every runtime artifact into one tree, dereferencing symlinks (cp -L). The libiomp5.so in
 # the upstream image is a symlink to ../llvm-14/lib/libomp.so.5; -L copies the real library out as
@@ -32,11 +32,11 @@ RUN set -eux; \
 
 # --- Stage 2: the Cloudron app image -------------------------------------------------------------
 # The final stage must be this exact base so the Cloudron file manager, web terminal, and log
-# viewer work. Tag 6.0.1 resolves to this digest (Ubuntu 26.04, glibc 2.43). The upstream binary
+# viewer work. Tag 6.0.2 resolves to this digest (Ubuntu 26.04, glibc 2.43). The upstream binary
 # was built on Debian bookworm (glibc 2.36), which 2.43 satisfies (forward-compatible).
-FROM docker.io/cloudron/base:6.0.1@sha256:7b1e729960c3ca312d26e886917ba89483241bba0219ff292858e10d9d5768ee
+FROM docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b
 
-# cloudron/base:6.0.1 already provides gosu, curl, openssl, ca-certificates, coreutils, and the
+# cloudron/base:6.0.2 already provides gosu, curl, openssl, ca-certificates, coreutils, and the
 # binary's standard shared libs (libstdc++6, libssl3, libcrypto, libgcc_s, libm, libc). The only
 # things not on the base are TEI's own binary and its MKL/OpenMP runtime, copied below; so no
 # apt-get install is needed.

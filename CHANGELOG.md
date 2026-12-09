@@ -1,5 +1,12 @@
 # Changelog
 
+[1.1.2]
+
+- Upstream text-embeddings-inference 1.10.0 to 1.10.1.
+- Base image cloudron/base 6.0.2 (Ubuntu security updates).
+- Upstream fixes in 1.10.1: `config.json` compatibility with Transformers v5 (PR 1018), ORT `config.json` parsing for nomic and DistilBERT configs (PR 1014), mean pooling in mixed pooled and raw Candle batches (PR 1007), finite embeddings for zero and subnormal vectors during normalisation (PR 1010). If you serve a model whose config or pooling these touch, compare new vectors with stored ones and re-embed if they differ.
+- Upstream now allows the `Authorization` header in cross-origin (CORS) preflight requests (PR 1009), so a browser page that calls the API with the Bearer key can pass the preflight.
+
 [1.1.1]
 
 - Upstream text-embeddings-inference 1.9.4 to 1.10.0. The base image is unchanged.

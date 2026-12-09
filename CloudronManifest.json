@@ -6,8 +6,8 @@
   "description": "file://DESCRIPTION.md",
   "changelog": "file://CHANGELOG.md",
   "icon": "file://logo.png",
-  "version": "1.1.1",
-  "upstreamVersion": "1.10.0",
+  "version": "1.1.2",
+  "upstreamVersion": "1.10.1",
   "healthCheckPath": "/health",
   "httpPort": 8080,
   "addons": {
@@ -43,6 +43,6 @@
   "packagerUrl": "https://github.com/OrcVole/TEI-Cloudron",
   "manifestVersion": 2,
   "minBoxVersion": "9.1.0",
-  "dockerImage": "ghcr.io/orcvole/tei-cloudron@sha256:32c4409bfe2adeee4b63c2fddd951e76e4738d3470413ac8e6aca3b677e2b15c",
+  "dockerImage": "ghcr.io/orcvole/tei-cloudron@sha256:e420e3d57942c6bb68d58d6136565f277df9b80dac9f7290aed8f3cbfe0da625",
   "iconUrl": "https://raw.githubusercontent.com/OrcVole/TEI-Cloudron/main/logo.png"
 }

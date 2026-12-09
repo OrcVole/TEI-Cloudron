@@ -1,4 +1,4 @@
-<upstream>1.10.0</upstream>
+<upstream>1.10.1</upstream>
 
 Text Embeddings Inference (TEI) is a fast, open-source server for text embeddings and reranking,
 written in Rust by Hugging Face. It loads a sentence-transformer or reranker model and serves vector

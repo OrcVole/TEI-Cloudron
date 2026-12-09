@@ -5,10 +5,22 @@ says what was verified empirically versus assumed. This is the source for the fo
 
 ## Pinned facts
 
-- Upstream image: `ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.0@sha256:f0a4bb206b9d4877746b5b9f638e138fe683eeb9787c14d541a12c993b562d86`. The binary reports version `1.10.0`. **amd64 only** (the CPU build bundles Intel MKL; there is no arm64 CPU image, so the manifest list's `unknown/unknown` is only a provenance attestation, not a usable arm64 platform).
-- Base image: `docker.io/cloudron/base:6.0.1@sha256:7b1e729960c3ca312d26e886917ba89483241bba0219ff292858e10d9d5768ee` (Ubuntu 26.04, glibc 2.43).
+- Upstream image: `ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1@sha256:65757d88b73e0a897d63716e4069116e90789b3dd7524dab420133f175e3718f`. The binary reports version `1.10.1`. **amd64 only** (the CPU build bundles Intel MKL; there is no arm64 CPU image, so the manifest list's `unknown/unknown` is only a provenance attestation, not a usable arm64 platform).
+- Base image: `docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b` (Ubuntu 26.04, glibc 2.43).
 - The bare `:1.9` and `:latest` tags are CUDA images. The CPU build is the `cpu-` prefixed tag. Easy and costly to get wrong.
 - Single source of the upstream version: the `TEI_VERSION` build argument plus the pinned digest in `Dockerfile`. The manifest mirrors it in `upstreamVersion`.
+
+## 2026-12-09: TEI 1.10.1, base 6.0.2
+
+- Verified from the upstream source (tags v1.10.0 and v1.10.1): `/metrics` is registered in TEI's public route group,
+  outside the API-key middleware, and 1.10.1 does not change that. It answers without the key (this file records
+  `/metrics` returning 200 above). Recorded as an open item, not changed in this release.
+- Verified from the upstream source: the only router change is CORS: `Authorization` is now an allowed request header
+  (PR 1009).
+- Verified (build and smoke): the Dockerfile's `cp -L` gather step and linkage gate passed on `cpu-1.10.1`, and
+  `test/smoke.sh` passes (384-dimension vectors, 401 without a key).
+- Verified (running the image): `GET /metrics` answers 200 with no key; a CORS preflight asking for `authorization`
+  is answered with `content-type,authorization` (PR 1009).
 
 ## 2026-11-28: TEI 1.10.0, and the API key in the startup log of earlier releases
 
