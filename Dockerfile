@@ -32,11 +32,11 @@ RUN set -eux; \
 
 # --- Stage 2: the Cloudron app image -------------------------------------------------------------
 # The final stage must be this exact base so the Cloudron file manager, web terminal, and log
-# viewer work. Tag 6.0.2 resolves to this digest (Ubuntu 26.04, glibc 2.43). The upstream binary
+# viewer work. Tag 6.0.3 resolves to this digest (Ubuntu 26.04, glibc 2.43). The upstream binary
 # was built on Debian bookworm (glibc 2.36), which 2.43 satisfies (forward-compatible).
-FROM docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b
+FROM docker.io/cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979
 
-# cloudron/base:6.0.2 already provides gosu, curl, openssl, ca-certificates, coreutils, and the
+# cloudron/base:6.0.3 already provides gosu, curl, openssl, ca-certificates, coreutils, and the
 # binary's standard shared libs (libstdc++6, libssl3, libcrypto, libgcc_s, libm, libc). The only
 # things not on the base are TEI's own binary and its MKL/OpenMP runtime, copied below; so no
 # apt-get install is needed.

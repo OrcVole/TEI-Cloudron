@@ -1,5 +1,9 @@
 # Changelog
 
+[1.1.3]
+
+- Base image cloudron/base 6.0.3: Ubuntu security and maintenance updates (among them glibc, curl, GnuPG and jq). The application itself is unchanged.
+
 [1.1.2]
 
 - Upstream text-embeddings-inference 1.10.0 to 1.10.1.

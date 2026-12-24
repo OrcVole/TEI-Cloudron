@@ -20,7 +20,7 @@ the pin.
 ## Current pin
 
 - Upstream: `cpu-1.10.1`, `ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1@sha256:65757d88b73e0a897d63716e4069116e90789b3dd7524dab420133f175e3718f` (binary reports 1.10.1).
-- Base: `docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b`.
+- Base: `docker.io/cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979`.
 
 ## Minimum box version
 

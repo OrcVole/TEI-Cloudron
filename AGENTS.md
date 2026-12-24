@@ -93,7 +93,7 @@ package `version` in the manifest is our own semver and moves independently.
 | Component | Pin |
 |---|---|
 | TEI (upstream, CPU) | `cpu-1.10.1`, image `ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1@sha256:65757d88b73e0a897d63716e4069116e90789b3dd7524dab420133f175e3718f` (binary reports 1.10.1) |
-| Cloudron base | `docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b` (Ubuntu 26.04, glibc 2.43) |
+| Cloudron base | `docker.io/cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979` (Ubuntu 26.04, glibc 2.43) |
 
 The upstream CPU build is **amd64 only** (it bundles Intel MKL; there is no arm64 CPU image), so the
 package targets amd64 hosts. See docs/decisions/0002-amd64-only.md.
